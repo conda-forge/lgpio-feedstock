@@ -23,6 +23,9 @@ build:
     env:
       PYPI: "1"
     content:
+      # GCC 15 defaults to C23, which changes unprototyped callbacks to (void).
+      # https://github.com/joan2937/lg/issues/36
+      - export CFLAGS="${CFLAGS} -std=gnu17"
       - ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
 
 requirements:
