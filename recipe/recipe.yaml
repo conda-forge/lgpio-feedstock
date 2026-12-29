@@ -10,9 +10,12 @@ package:
 source:
   url: https://pypi.org/packages/source/l/lgpio/lgpio-${{ version }}.tar.gz
   sha256: 11372e653b200f76a0b3ef8a23a0735c85ec678a9f8550b9893151ed0f863fff
+  patches:
+    # Backport https://github.com/joan2937/lg/pull/46 for Python 3 compatibility with newer SWIG.
+    - 0001-replace-undefined-python-api.patch
 
 build:
-  number: 1
+  number: 2
   # Linux SBC GPIO library; only meaningful on Linux.
   skip: not linux
   # PYPI=1 builds a statically linked module bundling liblgpio (no system liblgpio needed).
@@ -20,6 +23,9 @@ build:
     env:
       PYPI: "1"
     content:
+      # GCC 15 defaults to C23, which changes unprototyped callbacks to (void).
+      # https://github.com/joan2937/lg/issues/36
+      - export CFLAGS="${CFLAGS} -std=gnu17"
       - ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
 
 requirements:
